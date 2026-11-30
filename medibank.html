@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Remove the next line when the site is ready to share, so Google can index it -->
+<meta name="robots" content="noindex">
+<title>How I would have detected the Medibank breach | Aneesh Palamthodi</title>
+<meta name="description" content="A stage-by-stage look at the 2022 Medibank breach from the OAIC&#x27;s public filings, and the detection or control that could have stopped each stage.">
+<meta property="og:title" content="How I would have detected the Medibank breach | Aneesh Palamthodi">
+<meta property="og:description" content="A stage-by-stage look at the 2022 Medibank breach from the OAIC&#x27;s public filings, and the detection or control that could have stopped each stage.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site">
+<nav class="wrap">
+<a class="logo" href="../"><span class="mark">AP</span><span class="name">aneesh<span>security</span>.dev</span></a>
+<div class="links">
+<a href="../#projects">Projects</a>
+<a href="../#research" class="on">Research</a>
+<a href="../#detections">Detections</a>
+<a href="../#skills">Skills</a>
+<a href="../#contact">Contact</a>
+</div>
+<a class="btn sm" href="mailto:hello@aneeshsecurity.dev">Get in touch</a>
+</nav>
+</header>
+<main>
+<article class="wrap narrow post">
+<div class="chips"><span class="hot">BREACH POST-MORTEM</span><span>T1078 Valid Accounts</span><span>T1133 External Remote Services</span><span>T1555.003 Browser credentials</span><span>T1041 Exfiltration</span></div>
+<h1>How I would have detected the Medibank breach</h1>
+<div class="byline">Aneesh Palamthodi &middot; November 2026 &middot; 7 min read</div>
+<div class="tldr"><span class="label red">TL;DR</span><span>The 2022 Medibank breach exposed data on about 9.7 million people. According to the regulator, it started with one contractor's saved browser passwords and a VPN with no MFA. The attacker then spent around seven weeks inside while EDR alerts went unhandled. This wasn't one missed alert. There were at least five points where a control or a detection could have stopped it.</span></div>
+<p style="font-size:14px;color:var(--dim)">Based on the public allegations in the Australian Information Commissioner's Federal Court filing and timeline. These are allegations, and this is my analysis of them, not inside knowledge.</p>
+<h2>The attack, stage by stage</h2>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="mstage">
+<div class="when"><span class="n">Before 7 Aug 2022</span><b>Credentials saved and synced</b></div>
+<div><span class="label">What happened</span><p>A contractor's IT service desk operator saved his Medibank usernames and passwords, including an admin account, in his personal browser profile on a work computer. They synced to his personal computer.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>Nothing a SOC could see. This is a control gap: block personal browser profile sign-in and password sync on managed devices, and keep admin accounts out of browsers entirely.</p></div>
+<span class="tag">Prevent</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">Around 7 Aug 2022</span><b>Infostealer takes the passwords</b></div>
+<div><span class="label">What happened</span><p>Malware on his personal computer stole the saved Medibank credentials.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>Still outside Medibank's view. Credential exposure monitoring (infostealer log feeds) could have flagged the account and forced a reset.</p></div>
+<span class="tag">Prevent</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">12 Aug 2022</span><b>Attacker tests the admin login</b></div>
+<div><span class="label">What happened</span><p>The attacker tested the stolen admin credentials.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>A privileged account signing in from an IP, country or ASN it has never used. This is the first point a SOC could have caught it.</p></div>
+<span class="tag">Detect</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">Around 23 Aug 2022</span><b>VPN login with no MFA</b></div>
+<div><span class="label">What happened</span><p>The attacker logged into the Global Protect VPN with just the username and password, because MFA wasn't required, and installed a malicious script.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>MFA on the VPN stops this outright. Without it: a service desk admin account on the VPN from a new IP and device (the first query below).</p></div>
+<span class="tag">Prevent + detect</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">Around 24 to 25 Aug 2022</span><b>EDR alerts fire, nobody acts</b></div>
+<div><span class="label">What happened</span><p>EDR alerts went to the IT Security Operations inbox but, the regulator alleges, were not properly triaged or escalated.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>The detection worked. The process failed. High-severity EDR alerts need an owner, a triage time limit and a clear escalation path, not a shared inbox.</p></div>
+<span class="tag">Respond</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">Around 25 Aug to 13 Oct 2022</span><b>Weeks inside, about 520GB taken</b></div>
+<div><span class="label">What happened</span><p>The attacker moved through many systems and took roughly 520GB of data. More EDR alerts went unhandled.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>Hosts or accounts sending far more data out than their baseline, archive tools running on servers, and jump box access to customer databases outside normal hours.</p></div>
+<span class="tag">Detect</span>
+</div>
+<div class="mstage">
+<div class="when"><span class="n">11 Oct 2022</span><b>Finally triaged</b></div>
+<div><span class="label">What happened</span><p>A high-severity alert was triaged and a third party brought in. Days later the attacker contacted Medibank with sample data.</p></div>
+<div><span class="label red">How I'd catch or stop it</span><p>About seven weeks after the VPN login. Every stage above was a chance to end it sooner.</p></div>
+<span class="tag">Respond</span>
+</div>
+</div>
+<h2>The detection I'd build first</h2>
+<p>If I could deploy only one rule, it would be this one: a privileged account on the VPN from an IP address it has never used before. It targets the exact moment the attacker crossed from stolen passwords into the corporate network.</p>
+<div class="code"><div class="top"><span>privileged_vpn_login_new_ip.kql</span><span>T1078 / T1133</span></div>
+<pre><span class="h">let</span> admins = _GetWatchlist('PrivilegedAccounts') | project SearchKey;
+<span class="h">let</span> knownIPs = CommonSecurityLog
+| where TimeGenerated between (ago(30d) .. ago(1d))
+| where DeviceProduct has "GlobalProtect" or Activity has "GLOBALPROTECT"
+| distinct SourceUserName, SourceIP;
+CommonSecurityLog
+| where TimeGenerated &gt; ago(1d)
+| where DeviceProduct has "GlobalProtect" or Activity has "GLOBALPROTECT"
+| where SourceUserName in~ (admins)
+| join kind=leftanti knownIPs on SourceUserName, SourceIP
+| project TimeGenerated, SourceUserName, SourceIP, DeviceName</pre></div>
+<p>And for the seven weeks that followed, a simple data volume baseline:</p>
+<div class="code"><div class="top"><span>outbound_volume_spike.kql</span><span>T1041</span></div>
+<pre><span class="c">// Internal hosts sending 10x their usual daily volume to the internet</span>
+CommonSecurityLog
+| where TimeGenerated &gt; ago(15d) and Activity == "TRAFFIC"
+| where not(ipv4_is_private(DestinationIP))
+| summarize SentGB = sum(SentBytes) / 1e9 by SourceIP, Day = startofday(TimeGenerated)
+| summarize Today = sumif(SentGB, Day == startofday(now())),
+            Baseline = avgif(SentGB, Day &lt; startofday(now())) by SourceIP
+| where Today &gt; 5 and Today &gt; Baseline * 10</pre></div>
+<p style="font-size:14px;color:var(--dim)">Field names follow Palo Alto logs in Microsoft Sentinel's CommonSecurityLog table. Adjust them for your firewall and VPN. Both queries are on <a href="https://github.com/Aneesh-1979/kql-detections">GitHub</a>.</p>
+<h2>What I take from it</h2>
+<div class="list" style="font-size:16px;line-height:1.6;color:#C7C7C7">
+<span>1. <b>MFA on remote access is not optional.</b> It would have stopped this attack at the VPN.</span>
+<span>2. <b>Contractors are part of your attack surface.</b> Their personal devices touched admin credentials.</span>
+<span>3. <b>Alerts without an owner are just logs.</b> The EDR did its job. The triage process didn't.</span>
+<span>4. <b>Admin accounts need their own rules:</b> separate accounts, no saved passwords, and alerts on any unusual use.</span>
+</div>
+<h2>References</h2>
+<div class="list">
+<a href="https://www.oaic.gov.au/__data/assets/pdf_file/0025/221974/AIC-v-Medibank-Private-Limited-concise-statement.pdf">OAIC: Australian Information Commissioner v Medibank Private Limited, concise statement</a>
+<a href="https://www.oaic.gov.au/__data/assets/pdf_file/0037/228979/Medibank-data-breach-alleged-timeline-infographic.pdf">OAIC: Medibank data breach alleged timeline</a>
+<a href="https://www.itnews.com.au/news/medibank-allegedly-missed-edr-alerts-before-data-breach-608922">iTnews: Medibank allegedly missed EDR alerts before data breach</a>
+</div>
+<a href="../" class="more">&larr; Back to portfolio</a>
+</article>
+</main>
+<footer class="site">
+<div class="wrap">
+<span>Program projects were completed in training environments as part of the CyberXcel program. Client projects are anonymised with permission.</span>
+<span>&copy; 2026 Aneesh Palamthodi</span>
+</div>
+</footer>
+</body>
+</html>
