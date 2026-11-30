@@ -8,11 +8,13 @@
 <meta property="og:title" content="Detecting PHP2Shell exploitation and webshell drops | Aneesh Palamthodi">
 <meta property="og:description" content="How the PHP2Shell attack works and a 6-query detection pack that stacks WAF, crash, shell-spawn and webshell signals.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://aneeshsecurity.dev/aneesh.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="site">
@@ -54,7 +56,7 @@
 </div>
 <h2>The detection</h2>
 <div class="code"><div class="top"><span>php2shell_webshell_drop.kql</span><span>T1505.003</span></div>
-<pre><span class="c">// Query 6: correlation rule. A web server process spawning a shell AND</span>
+<pre><span class="c">// Correlation rule (on GitHub). A web server process spawning a shell AND</span>
 <span class="c">// a new .php file in a web folder on the same host within 30 minutes.</span>
 <span class="h">let</span> ShellSpawn = DeviceProcessEvents
 | where InitiatingProcessFileName startswith "php-fpm"
@@ -72,7 +74,7 @@ ShellSpawn
 | summarize FirstSeen = min(ShellTime), Files = make_set(FilePath),
             Commands = make_set(ProcessCommandLine, 5) by DeviceName</pre></div>
 <h2>Walkthrough: the attack, stage by stage</h2>
-<p>This is a scenario walkthrough, not a lab replay: it shows what each query should see at each stage. Recon at T+0, the probe at T+2 minutes, crashing workers at T+3, www-data running curl at T+6, a cache.php webshell in the uploads folder at T+7, and a High incident at T+8. Plus two false-alarm scenarios and why the rule stays quiet. Full walkthrough with example log rows on <a href="https://github.com/aneeshpalamthodi/kql-detections">GitHub</a>.</p>
+<p>This is a scenario walkthrough, not a lab replay: it shows what each query should see at each stage. Recon at T+0, the probe at T+2 minutes, crashing workers at T+3, www-data running curl at T+6, a cache.php webshell in the uploads folder at T+7, and a High incident at T+8. Plus two false-alarm scenarios and why the rule stays quiet. The correlation rule is in my <a href="https://github.com/aneeshpalamthodi/kql-detections">KQL library on GitHub</a>.</p>
 <h2>What defenders should do</h2>
 <div class="list" style="font-size:16px;line-height:1.6">
 <span>1. Patch PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35 (or your distro's backport), then restart every PHP worker.</span>
@@ -83,7 +85,7 @@ ShellSpawn
 <div class="list">
 <a href="https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w">PHP security advisory GHSA-w8hw-w9fx-j79w (CVE-2026-109618)</a>
 <a href="https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp">PHP security advisory GHSA-6wmf-4rv5-p3rp (CVE-2026-109619)</a>
-<a href="https://pentest-tools.com/php2shell-rce">Pentest-Tools: PHP2Shell, what it is, how to detect, how to patch</a>
+<a href="https://pentest-tools.com/research/php2shell-rce">Pentest-Tools: PHP2Shell, what it is, how to detect, how to patch</a>
 </div>
 <a href="./" class="more">&larr; Back to portfolio</a>
 </article>
