@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Remove the next line when the site is ready to share, so Google can index it -->
-<meta name="robots" content="noindex">
 <title>Detecting PHP2Shell exploitation and webshell drops | Aneesh Palamthodi</title>
 <meta name="description" content="How the PHP2Shell attack works and a 6-query detection pack that stacks WAF, crash, shell-spawn and webshell signals.">
 <meta property="og:title" content="Detecting PHP2Shell exploitation and webshell drops | Aneesh Palamthodi">
@@ -73,7 +71,7 @@ ShellSpawn
 | summarize FirstSeen = min(ShellTime), Files = make_set(FilePath),
             Commands = make_set(ProcessCommandLine, 5) by DeviceName</pre></div>
 <h2>Walkthrough: the attack, stage by stage</h2>
-<p>This is a scenario walkthrough, not a lab replay: it shows what each query should see at each stage. Recon at T+0, the probe at T+2 minutes, crashing workers at T+3, www-data running curl at T+6, a cache.php webshell in the uploads folder at T+7, and a High incident at T+8. Plus two false-alarm scenarios and why the rule stays quiet. Full walkthrough with example log rows on <a href="https://github.com/Aneesh-1979/kql-detections">GitHub</a>.</p>
+<p>This is a scenario walkthrough, not a lab replay: it shows what each query should see at each stage. Recon at T+0, the probe at T+2 minutes, crashing workers at T+3, www-data running curl at T+6, a cache.php webshell in the uploads folder at T+7, and a High incident at T+8. Plus two false-alarm scenarios and why the rule stays quiet. Full walkthrough with example log rows on <a href="https://github.com/aneeshpalamthodi/kql-detections">GitHub</a>.</p>
 <h2>What defenders should do</h2>
 <div class="list" style="font-size:16px;line-height:1.6">
 <span>1. Patch PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35 (or your distro's backport), then restart every PHP worker.</span>

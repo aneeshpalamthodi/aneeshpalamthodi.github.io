@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Remove the next line when the site is ready to share, so Google can index it -->
-<meta name="robots" content="noindex">
 <title>How I would have detected the Medibank breach | Aneesh Palamthodi</title>
 <meta name="description" content="A stage-by-stage look at the 2022 Medibank breach from the OAIC&#x27;s public filings, and the detection or control that could have stopped each stage.">
 <meta property="og:title" content="How I would have detected the Medibank breach | Aneesh Palamthodi">
@@ -106,7 +104,7 @@ CommonSecurityLog
 | summarize Today = sumif(SentGB, Day == startofday(now())),
             Baseline = avgif(SentGB, Day &lt; startofday(now())) by SourceIP
 | where Today &gt; 5 and Today &gt; Baseline * 10</pre></div>
-<p style="font-size:14px;color:var(--dim)">Field names follow Palo Alto logs in Microsoft Sentinel's CommonSecurityLog table. Adjust them for your firewall and VPN. Both queries are on <a href="https://github.com/Aneesh-1979/kql-detections">GitHub</a>.</p>
+<p style="font-size:14px;color:var(--dim)">Field names follow Palo Alto logs in Microsoft Sentinel's CommonSecurityLog table. Adjust them for your firewall and VPN. Both queries are on <a href="https://github.com/aneeshpalamthodi/kql-detections">GitHub</a>.</p>
 <h2>What I take from it</h2>
 <div class="list" style="font-size:16px;line-height:1.6;color:#C7C7C7">
 <span>1. <b>MFA on remote access is not optional.</b> It would have stopped this attack at the VPN.</span>
