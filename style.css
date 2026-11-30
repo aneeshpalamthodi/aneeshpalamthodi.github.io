@@ -177,3 +177,10 @@ article.post p{font-size:17px;line-height:1.75;color:#C7C7C7}
 .mstage p{font-size:14px !important;line-height:1.6 !important;margin-top:6px !important}
 .list a{color:#C7C7C7}
 @media (max-width:860px){.mstage{grid-template-columns:1fr}}
+
+/* community gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.shot{margin:0;background:var(--card);border:1px solid var(--line)}
+.shot img{width:100%;height:340px;object-fit:cover;object-position:center 30%}
+.shot.wide img{height:auto;max-height:560px}
+.shot figcaption{padding:12px 14px;font-size:14px;color:var(--muted2);line-height:1.5}
